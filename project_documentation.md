@@ -1,6 +1,6 @@
 # University Enrollment Form — LEMP Stack on AWS EC2
 
-A full-stack **University Student Registration** web application hosted on an **AWS EC2 (Amazon Linux 2023)** instance using the **LEMP** stack (**Linux, Nginx, MariaDB, PHP 8.2+**). The project automates server package installation via a Bash script (`lemp.sh`), serves a multi-section HTML/CSS admission form through Nginx, validates inputs on both client and server sides, and persists student records into a MariaDB database (`studentdata`) using **PHP PDO prepared statements**.
+A full-stack **University Student Registration** web application deployed on an **AWS EC2 (Amazon Linux 2023)** instance using the **LEMP** stack (**Linux, Nginx, MariaDB, PHP 8.6**). The project automates server package installation via a Bash script (`lemp.sh`), serves a responsive 4-section HTML/CSS registration interface through Nginx, validates inputs on both client and server sides, and persists enrollment records into a MariaDB database (`studentdata`) using **PHP PDO prepared statements**.
 
 ---
 
@@ -12,13 +12,13 @@ A full-stack **University Student Registration** web application hosted on an **
 |               EC2 Instance (t3.micro | Amazon Linux 2023)         |
 |                                                                   |
 |   +-------------+      FastCGI       +------------------------+   |
-|   |             | -----------------> |                        |   |
-|   |    Nginx    |                    |     PHP-FPM (v8.2+)    |   |
-|   |  (Port 80)  |                    |    + php-mysqlnd       |   |
+|   |             |  (unix socket)     |                        |   |
+|   |    Nginx    | -----------------> |     PHP-FPM (v8.6)     |   |
+|   |  (Port 80)  |                    |    + php8.6-mysqlnd    |   |
 |   |             |                    |                        |   |
 |   +-------------+                    +------------------------+   |
 |         ^                                        |                |
-|         | HTTP (Port 80)                         | TCP (127.0.0.1)|
+|         | HTTP POST / GET                        | TCP (127.0.0.1)|
 |         |                                        v                |
 |   +-------------+                    +------------------------+   |
 |   |   Browser   |                    |   MariaDB (v10.5.29)   |   |
@@ -28,20 +28,23 @@ A full-stack **University Student Registration** web application hosted on an **
 +-------------------------------------------------------------------+
 ```
 
-**Future Roadmap (Stage 2):** Decouple the database tier by migrating MariaDB onto a separate private EC2 instance or **Amazon RDS** inside a custom VPC private subnet.
+1. **Client Request:** A student opens `http://<EC2-Public-IP>/` over HTTP (Port 80), allowed through the EC2 Security Group.
+2. **Web Server Routing:** **Nginx** serves static frontend files (`index.html`, `style.css`) directly from `/usr/share/nginx/html/` and forwards `POST` requests for `register.php` to **PHP-FPM** via FastCGI.
+3. **Validation & Persistence:** `register.php` sanitizes and validates all 17 form fields, inserts the record into the `studentdata.students` table in **MariaDB** via PDO prepared statements, and renders an instant `#UNI-<ID>` enrollment receipt.
 
 ---
 
 ## AWS Services & Tech Stack
 
-| Layer | Technology / Service | Configuration Details |
+| Layer | Technology | Configuration / Role |
 | :--- | :--- | :--- |
-| **Compute** | Amazon EC2 | `t3.micro`, Amazon Linux 2023 AMI (`kernel-6.18`, Free Tier eligible) |
-| **Networking & Security** | Default VPC & Security Group | Inbound rules allowing SSH (`Port 22`) and HTTP (`Port 80`) |
-| **Web Server** | Nginx (`1.30.8`) | Serves static files from `/usr/share/nginx/html/` and routes `.php` requests |
-| **Backend Runtime** | PHP (`php-fpm`) | Handles `POST` form processing, validation, and `php-mysqlnd` PDO queries |
-| **Database** | MariaDB `10.5.29` | Relational database (`studentdata`) storing student enrollment records |
-| **Automation & UI** | Bash (`lemp.sh`), HTML5, CSS3 | Automated LEMP setup script and responsive 4-section form UI |
+| **Compute** | Amazon EC2 | `t3.micro` instance running **Amazon Linux 2023** (`kernel-6.18`, x86_64) |
+| **Networking & Firewall** | Default VPC & Security Group | Inbound rules allowing **SSH (`22`)** and **HTTP (`80`)** |
+| **Web Server** | Nginx (`1.30.8`) | Serves frontend assets and routes `.php` traffic to PHP-FPM |
+| **Backend Runtime** | PHP `8.6.0` (`php-fpm`) | Handles form validation, sanitization, and database transactions |
+| **Database Driver** | `php8.6-mysqlnd` | Native MySQL/MariaDB PDO extension for PHP 8.6 |
+| **Database Engine** | MariaDB (`10.5.29`) | Relational database (`studentdata`) storing student enrollment records |
+| **Frontend & Automation** | HTML5, CSS3, Bash (`lemp.sh`) | Responsive 4-section form UI and automated LEMP installation script |
 
 ---
 
@@ -49,13 +52,18 @@ A full-stack **University Student Registration** web application hosted on an **
 
 ```text
 University-Enrollment-Form/
-├── index.html                                  # 4-section student registration frontend form
-├── style.css                                   # Responsive grid layout, +91 prefix, and receipt styling
-├── registration.php                            # Server-side validation & MariaDB PDO connector
-├── lemp.sh                                     # Automated Bash installation script for LEMP stack
-├── Images/                                     # Deployment & verification screenshots
+├── index.html                 # 4-section student registration form with client validation
+├── style.css                  # Responsive grid layout, +91 prefix styling, & receipt CSS
+├── register.php               # Server-side validation & MariaDB PDO connector
+├── lemp.sh                    # Automated Bash setup script for Nginx, PHP, and MariaDB
+├── Images/                    # Deployment & verification screenshots
+│   ├── Screenshot 2026-12-13 173333.png
+│   ├── Screenshot 2026-12-13 173349.png
+│   ├── Screenshot 2026-12-13 173453.png
 │   ├── Screenshot 2026-12-13 173532.png
+│   ├── Screenshot 2026-12-13 173606.png
 │   ├── Screenshot 2026-12-13 174558.png
+│   ├── Screenshot 2026-12-13 183432.png
 │   ├── Screenshot 2026-12-13 184041.png
 │   ├── Screenshot 2026-12-13 185546.png
 │   └── Screenshot 2026-12-13 190022.png
@@ -68,75 +76,110 @@ University-Enrollment-Form/
 
 * **Structured 4-Section Enrollment Form:**
   1. **Personal Details:** Full name, unique email address, 10-digit mobile number with fixed `+91` prefix, date of birth, and gender.
-  2. **Program & Department:** Degree program (`B.Tech`, `B.Sc`, `M.Tech`, `MCA`, `MBA`), department, and admission category (`Regular`, `Lateral Entry`, `Transfer`).
+  2. **Program & Department:** Degree program (`B.Tech`, `B.Sc`, `M.Tech`, `MCA`, `MBA`), academic department, and admission type (`Regular`, `Lateral Entry`, `Transfer`).
   3. **Previous Qualification:** Previous institution name, aggregate percentage (`0–100`), and passing year (`2000–2026`).
-  4. **Guardian & Residential Address:** Parent/guardian name and `+91` contact number, city, state, 6-digit PIN code, and street address.
-* **Dual-Layer Input Validation:** Prevents negative numbers, non-numeric characters, and out-of-range values in real time on the frontend while enforcing strict sanitization in PHP.
-* **SQL Injection Protection:** Uses **PHP PDO** with prepared statements (`ATTR_EMULATE_PREPARES => false`) and gracefully handles duplicate email submissions (`SQLSTATE 23000`).
-* **Instant Enrollment Receipt:** Displays a formatted confirmation table with an auto-generated enrollment ID (`#UNI-<ID>`) immediately after saving to MariaDB.
+  4. **Guardian & Residential Address:** Parent/guardian name and `+91` phone number, city, state, 6-digit PIN code, and street address.
+* **Dual-Layer Input Validation:** Blocks non-numeric characters, negative values, and out-of-range numbers in real time via HTML5/JavaScript constraints while enforcing strict server-side checks in `register.php`.
+* **SQL Injection Protection:** Uses **PHP PDO** with parameterized prepared statements (`ATTR_EMULATE_PREPARES => false`) and catches duplicate email entries (`SQLSTATE 23000`) cleanly.
+* **Instant Enrollment Receipt:** Displays a formatted confirmation table with the auto-generated database primary key (`#UNI-<ID>`) immediately after submission.
+
+---
+
+## Prerequisites
+
+* An **AWS Account** with permissions to launch EC2 instances and configure Security Groups.
+* An **EC2 Key Pair (`.pem`)** for SSH access.
+* Basic familiarity with Linux terminal commands and SQL.
 
 ---
 
 ## Step-by-Step Deployment Guide
 
-### 1. Launch AWS EC2 Instance
-1. Open the **AWS EC2 Console** (`us-east-1`) and click **Launch instances**.
-2. Configure the instance details:
-   - **Name:** `project`
-   - **AMI:** Amazon Linux 2023 (`kernel-6.18`, Free tier eligible)
-   - **Instance Type:** `t3.micro`
-   - **Key Pair:** Select or create a `.pem` key pair for SSH access.
-   - **Network / Security Group:** Enable **Auto-assign public IP** and allow **SSH (`22`)** and **HTTP (`80`)** traffic.
+### Step 1: Launch an AWS EC2 Instance
+1. Sign in to the **AWS Management Console** (`us-east-1`) and navigate to **EC2 → Instances → Launch instances**.
 
-![EC2 Launch Configuration](./Images/Screenshot%202026-12-13%20173532.png)
+![EC2 Instances Dashboard](./Images/Screenshot%202026-12-13%20173333.png)
+
+2. Configure the instance details:
+   * **Name:** `project`
+   * **AMI:** Amazon Linux 2023 (`kernel-6.18`, Free tier eligible)
+   * **Instance Type:** `t3.micro`
+
+![Select Amazon Linux 2023 AMI](./Images/Screenshot%202026-12-13%20173349.png)
+![Instance Type and Storage Summary](./Images/Screenshot%202026-12-13%20173453.png)
+
+3. Select or create a **Key Pair** for SSH login and configure the **Security Group** inbound rules:
+   * **SSH (`22`):** Allow from your IP (or `0.0.0.0/0` for lab testing)
+   * **HTTP (`80`):** Allow from `0.0.0.0/0`
+
+![Key Pair and Security Group Settings](./Images/Screenshot%202026-12-13%20173532.png)
+
+4. Review the summary panel and click **Launch instance**.
+
+![Final EC2 Launch Summary](./Images/Screenshot%202026-12-13%20173606.png)
 
 ---
 
-### 2. Automate LEMP Stack Installation (`lemp.sh`)
-Connect to the EC2 instance via SSH, switch to root (`sudo -i`), and execute `lemp.sh` to install Nginx, PHP-FPM (`php-mysqlnd`), and MariaDB `10.5`:
+### Step 2: Connect via SSH & Automate LEMP Setup (`lemp.sh`)
+1. Connect to your running EC2 instance over SSH and switch to the root user:
+```bash
+ssh -i "your-key.pem" ec2-user@<your-ec2-public-ip>
+sudo -i
+```
 
+2. Create the automated installation script ([lemp.sh](./lemp.sh)), make it executable, and run it:
 ```bash
 vim lemp.sh
-chmod 777 lemp.sh
+chmod +x lemp.sh
 ./lemp.sh
 ```
 
-*Verification:* Confirm `Complete!` appears in the terminal along with systemd symlinks created for `nginx.service` and `mariadb.service`.
+![Running lemp.sh Script](./Images/Screenshot%202026-12-13%20183432.png)
 
-![LEMP Installation Output](./Images/Screenshot%202026-12-13%20174558.png)
+3. Ensure the version-matching PHP MySQL PDO driver (`php8.6-mysqlnd`) is installed and all services are enabled:
+```bash
+dnf install -y php8.6-mysqlnd
+systemctl enable --now nginx php-fpm mariadb
+```
+
+*Verification:* Confirm `Complete!` appears in the package manager output alongside systemd symlinks for `nginx.service` and `mariadb.service`.
+
+![LEMP Package Installation Complete](./Images/Screenshot%202026-12-13%20174558.png)
 
 ---
 
-### 3. Deploy Web Application Files
-Navigate to the Nginx web root directory (`/usr/share/nginx/html/`) and create the frontend and backend application files:
-
+### Step 3: Deploy Web Application Files
+1. Navigate to the Nginx web root (`/usr/share/nginx/html/`) and create [index.html](./index.html), [style.css](./style.css), and [register.php](./register.php):
 ```bash
 cd /usr/share/nginx/html/
 vim index.html
 vim style.css
-vim registration.php
-chmod 644 index.html style.css registration.php
+vim register.php
 ```
 
-*Verification:* Run `ls` inside `/usr/share/nginx/html/` to verify all web assets are in place.
+2. Set standard read permissions so Nginx and PHP-FPM can serve the files:
+```bash
+chmod 644 /usr/share/nginx/html/index.html /usr/share/nginx/html/style.css /usr/share/nginx/html/register.php
+```
 
-![Web Root Files](./Images/Screenshot%202026-12-13%20184041.png)
+*Verification:* List the directory contents (`ls`) to verify `index.html`, `style.css`, and `register.php` exist directly inside `/usr/share/nginx/html/`.
+
+![Web Root Directory Files](./Images/Screenshot%202026-12-13%20184041.png)
 
 ---
 
-### 4. Configure MariaDB & Create Database Schema
-Log into the MariaDB monitor, configure password authentication, and verify login:
-
+### Step 4: Configure MariaDB & Initialize Database Schema
+1. Open the MariaDB monitor and configure password authentication for `root@localhost`:
 ```sql
 mysql
-ALTER USER root@localhost IDENTIFIED BY 'root';
+ALTER USER 'root'@'localhost' IDENTIFIED VIA mysql_native_password USING PASSWORD('your_db_password');
+FLUSH PRIVILEGES;
 EXIT;
 ```
 
-![MariaDB Authentication Setup](./Images/Screenshot%202026-12-13%20185546.png)
+![MariaDB User Authentication Setup](./Images/Screenshot%202026-12-13%20185546.png)
 
-Reconnect with password authentication (`mysql -u root -p`), create the `studentdata` database, and initialize the `students` table:
-
+2. Log back into MariaDB (`mysql -u root -p`) and create the `studentdata` database and `students` table:
 ```sql
 CREATE DATABASE IF NOT EXISTS studentdata;
 USE studentdata;
@@ -154,41 +197,4 @@ CREATE TABLE IF NOT EXISTS students (
     previous_institute VARCHAR(150) NOT NULL,
     percentage DECIMAL(5,2) NOT NULL,
     passing_year YEAR NOT NULL,
-    guardian_name VARCHAR(100) NOT NULL,
-    guardian_phone VARCHAR(20) NOT NULL,
-    city VARCHAR(60) NOT NULL,
-    state VARCHAR(60) NOT NULL,
-    pincode VARCHAR(10) NOT NULL,
-    address TEXT NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-```
-
-![MariaDB Database Creation](./Images/Screenshot%202026-12-13%20190022.png)
-
----
-
-### 5. Restart Services & Verify End-to-End Flow
-Restart Nginx, PHP-FPM, and MariaDB to apply all configurations, open `http://<EC2-Public-IP>/` in a browser, submit a student registration, and verify the saved record in MariaDB:
-
-```bash
-systemctl restart nginx php-fpm mariadb
-mariadb -u root -proot -D studentdata -e "SELECT id, full_name, email, program, department, city, created_at FROM students;"
-```
-
----
-
-## Issues Resolved During Deployment
-
-| Issue Encountered | Root Cause | Resolution |
-| :--- | :--- | :--- |
-| **`could not find driver` in PHP PDO** | Base PHP installation lacked the version-specific MySQL native driver. | Installed matching `php-mysqlnd` driver and restarted `php-fpm`. |
-| **Nginx 404 on Form Submission** | Form `action` target differed from the initial PHP handler filename on the server. | Aligned `<form action="registration.php" method="POST">` with `/usr/share/nginx/html/registration.php`. |
-| **`Unknown database` Connection Error** | Database was initialized as `studentdata` while connector referenced a different name. | Updated `$db = 'studentdata';` in `registration.php` and verified connectivity via CLI `php -r` PDO check. |
-
----
-
-## Resource Cleanup (Avoid AWS Charges)
-Once testing and verification are complete:
-1. Open the **AWS EC2 Console** → **Instances**.
-2. Select the `project` instance → **Instance state** → **Terminate instance**.
+    guardian_name VARCHAR(100)
