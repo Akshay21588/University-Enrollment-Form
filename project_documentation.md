@@ -2,11 +2,9 @@
 
 A full-stack **University Student Registration** web application deployed on an **AWS EC2 (Amazon Linux 2023)** instance using the **LEMP** stack (**Linux, Nginx, MariaDB, PHP 8.6**). The project automates server package installation via a Bash script (`lemp.sh`), serves a responsive 4-section HTML/CSS registration interface through Nginx, validates inputs on both client and server sides, and persists enrollment records into a MariaDB database (`studentdata`) using **PHP PDO prepared statements**.
 
----
-
 ## Architecture & Request Flow
 
-```text
+```
 +-------------------------------------------------------------------+
 |                     AWS Cloud (us-east-1)                         |
 |               EC2 Instance (t3.micro | Amazon Linux 2023)         |
@@ -32,8 +30,6 @@ A full-stack **University Student Registration** web application deployed on an 
 2. **Web Server Routing:** **Nginx** serves static frontend files (`index.html`, `style.css`) directly from `/usr/share/nginx/html/` and forwards `POST` requests for `register.php` to **PHP-FPM** via FastCGI.
 3. **Validation & Persistence:** `register.php` sanitizes and validates all 17 form fields, inserts the record into the `studentdata.students` table in **MariaDB** via PDO prepared statements, and renders an instant `#UNI-<ID>` enrollment receipt.
 
----
-
 ## AWS Services & Tech Stack
 
 | Layer | Technology | Configuration / Role |
@@ -45,8 +41,6 @@ A full-stack **University Student Registration** web application deployed on an 
 | **Database Driver** | `php8.6-mysqlnd` | Native MySQL/MariaDB PDO extension for PHP 8.6 |
 | **Database Engine** | MariaDB (`10.5.29`) | Relational database (`studentdata`) storing student enrollment records |
 | **Frontend & Automation** | HTML5, CSS3, Bash (`lemp.sh`) | Responsive 4-section form UI and automated LEMP installation script |
-
----
 
 ## Repository Structure
 
@@ -70,8 +64,6 @@ University-Enrollment-Form/
 └── README.md
 ```
 
----
-
 ## Key Features
 
 * **Structured 4-Section Enrollment Form:**
@@ -83,19 +75,16 @@ University-Enrollment-Form/
 * **SQL Injection Protection:** Uses **PHP PDO** with parameterized prepared statements (`ATTR_EMULATE_PREPARES => false`) and catches duplicate email entries (`SQLSTATE 23000`) cleanly.
 * **Instant Enrollment Receipt:** Displays a formatted confirmation table with the auto-generated database primary key (`#UNI-<ID>`) immediately after submission.
 
----
-
 ## Prerequisites
 
 * An **AWS Account** with permissions to launch EC2 instances and configure Security Groups.
 * An **EC2 Key Pair (`.pem`)** for SSH access.
 * Basic familiarity with Linux terminal commands and SQL.
 
----
-
 ## Step-by-Step Deployment Guide
 
 ### Step 1: Launch an AWS EC2 Instance
+
 1. Sign in to the **AWS Management Console** (`us-east-1`) and navigate to **EC2 → Instances → Launch instances**.
 
 ![EC2 Instances Dashboard](./Images/Screenshot%202026-12-13%20173333.png)
@@ -118,9 +107,8 @@ University-Enrollment-Form/
 
 ![Final EC2 Launch Summary](./Images/Screenshot%202026-12-13%20173606.png)
 
----
-
 ### Step 2: Connect via SSH & Automate LEMP Setup (`lemp.sh`)
+
 1. Connect to your running EC2 instance over SSH and switch to the root user:
 ```bash
 ssh -i "your-key.pem" ec2-user@<your-ec2-public-ip>
@@ -146,9 +134,8 @@ systemctl enable --now nginx php-fpm mariadb
 
 ![LEMP Package Installation Complete](./Images/Screenshot%202026-12-13%20174558.png)
 
----
-
 ### Step 3: Deploy Web Application Files
+
 1. Navigate to the Nginx web root (`/usr/share/nginx/html/`) and create [index.html](./index.html), [style.css](./style.css), and [register.php](./register.php):
 ```bash
 cd /usr/share/nginx/html/
@@ -166,9 +153,8 @@ chmod 644 /usr/share/nginx/html/index.html /usr/share/nginx/html/style.css /usr/
 
 ![Web Root Directory Files](./Images/Screenshot%202026-12-13%20184041.png)
 
----
-
 ### Step 4: Configure MariaDB & Initialize Database Schema
+
 1. Open the MariaDB monitor and configure password authentication for `root@localhost`:
 ```sql
 mysql
@@ -211,9 +197,8 @@ CREATE TABLE IF NOT EXISTS students (
 
 *(Security Note: Before pushing `register.php` to a public GitHub repository, replace any real database password with a placeholder and consider using a dedicated least-privilege database user instead of `root` in production.)*
 
----
-
 ### Step 5: Restart Services & Verify End-to-End
+
 1. Restart Nginx, PHP-FPM, and MariaDB to load all configuration and driver updates:
 ```bash
 systemctl restart nginx php-fpm mariadb
@@ -224,23 +209,6 @@ systemctl restart nginx php-fpm mariadb
 mariadb -u root -p -D studentdata -e "SELECT id, full_name, email, program, department, city, created_at FROM students;"
 ```
 
----
-
-## Application Output & Verification
-
-*(Add your browser and database output screenshots inside `./Images/` and update the 3 filenames below)*
-
-### 1. Student Registration Form (`index.html`)
-![Student Registration Form UI](./Images/registration-form.png)
-
-### 2. Enrollment Confirmation Receipt (`register.php`)
-![Enrollment Confirmation Receipt](./Images/confirmation-receipt.png)
-
-### 3. Persisted Records in MariaDB (`studentdata.students`)
-![MariaDB Stored Student Records](./Images/mariadb-records.png)
-
----
-
 ## Troubleshooting & Issues Resolved
 
 | Issue Encountered | Root Cause | Resolution |
@@ -249,16 +217,14 @@ mariadb -u root -p -D studentdata -e "SELECT id, full_name, email, program, depa
 | **Nginx 404 on Form Submission** | Form `action="register.php"` did not match the initial filename (`registration.php`). | Renamed the handler to `/usr/share/nginx/html/register.php` with `644` permissions. |
 | **`SQLSTATE[HY000] [1049]` Unknown database** | MariaDB database was created as `studentdata` while PHP referenced `studentdatabase`. | Aligned `$db = 'studentdata'` in `register.php` and verified with a CLI `php -r` PDO check. |
 
----
-
 ## Future Improvements (Stage 2)
+
 * **Tier Separation:** Migrate MariaDB off the web EC2 instance onto a dedicated private EC2 instance or **Amazon RDS for MariaDB** inside a private VPC subnet.
 * **Secrets Management:** Move database credentials out of `register.php` into environment variables or **AWS Systems Manager Parameter Store**.
 * **HTTPS Encryption:** Attach a domain name and provision a free TLS certificate using Let's Encrypt (`certbot`) or an Application Load Balancer.
 
----
-
 ## Resource Cleanup
+
 To avoid ongoing AWS charges after completing testing:
 1. Open the **AWS EC2 Console** → **Instances**.
 2. Select the `project` instance → **Instance state** → **Terminate instance**.
