@@ -47,7 +47,7 @@ University-Enrollment-Form/
 ├── style.css                                     # Responsive grid layout, +91 prefix, and receipt styling
 ├── registration.php                              # Server-side validation & MariaDB PDO connector
 ├── lemp.sh                                       # Automated Bash installation script for LEMP stack
-├── Image/                                        # Deployment & verification screenshots
+├── Images/                                       # Deployment & verification screenshots
 │   ├── Screenshot 2026-12-13 173532_2.png
 │   ├── Screenshot 2026-12-13 174558_2.png
 │   ├── Screenshot 2026-12-13 184041_2.png
@@ -79,7 +79,7 @@ University-Enrollment-Form/
    * **Key Pair:** Select or create a `.pem` key pair for SSH access.
    * **Network / Security Group:** Enable **Auto-assign public IP** and allow **SSH (`22`)** and **HTTP (`80`)** traffic.
 
-![EC2 Launch Configuration](./Image/Screenshot%202026-12-13%20173532_2.png)
+![EC2 Launch Configuration](./Images/Screenshot%202026-12-13%20173532_2.png)
 
 ### 2. Automate LEMP Stack Installation (`lemp.sh`)
 
@@ -93,7 +93,7 @@ chmod 777 lemp.sh
 
 *Verification:* Confirm `Complete!` appears in the terminal along with systemd symlinks created for `nginx.service` and `mariadb.service`.
 
-![LEMP Installation Output](./Image/Screenshot%202026-12-13%20174558_2.png)
+![LEMP Installation Output](./Images/Screenshot%202026-12-13%20174558_2.png)
 
 ### 3. Deploy Web Application Files
 
@@ -109,7 +109,7 @@ chmod 644 index.html style.css registration.php
 
 *Verification:* Run `ls` inside `/usr/share/nginx/html/` to verify all web assets are in place.
 
-![Web Root Files](./Image/Screenshot%202026-12-13%20184041_2.png)
+![Web Root Files](./Images/Screenshot%202026-12-13%20184041_2.png)
 
 ### 4. Configure MariaDB & Create Database Schema
 
@@ -121,7 +121,7 @@ ALTER USER root@localhost IDENTIFIED BY 'root';
 EXIT;
 ```
 
-![MariaDB Authentication Setup](./Image/Screenshot%202026-12-13%20185546_2.png)
+![MariaDB Authentication Setup](./Images/Screenshot%202026-12-13%20185546_2.png)
 
 Reconnect with password authentication (`mysql -u root -p`), create the `studentdata` database, and initialize the `students` table:
 
@@ -152,7 +152,7 @@ CREATE TABLE IF NOT EXISTS students (
 );
 ```
 
-![MariaDB Database Creation](./Image/Screenshot%202026-12-13%20190022_2.png)
+![MariaDB Database Creation](./Images/Screenshot%202026-12-13%20190022_2.png)
 
 ### 5. Restart Services & Verify End-to-End Flow
 
