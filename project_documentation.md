@@ -197,4 +197,68 @@ CREATE TABLE IF NOT EXISTS students (
     previous_institute VARCHAR(150) NOT NULL,
     percentage DECIMAL(5,2) NOT NULL,
     passing_year YEAR NOT NULL,
-    guardian_name VARCHAR(100)
+    guardian_name VARCHAR(100) NOT NULL,
+    guardian_phone VARCHAR(20) NOT NULL,
+    city VARCHAR(60) NOT NULL,
+    state VARCHAR(60) NOT NULL,
+    pincode VARCHAR(10) NOT NULL,
+    address TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+![Creating studentdata Database in MariaDB](./Images/Screenshot%202026-12-13%20190022.png)
+
+*(Security Note: Before pushing `register.php` to a public GitHub repository, replace any real database password with a placeholder and consider using a dedicated least-privilege database user instead of `root` in production.)*
+
+---
+
+### Step 5: Restart Services & Verify End-to-End
+1. Restart Nginx, PHP-FPM, and MariaDB to load all configuration and driver updates:
+```bash
+systemctl restart nginx php-fpm mariadb
+```
+
+2. Open `http://<your-ec2-public-ip>/` in your browser, submit a student registration, and verify the stored record in MariaDB:
+```bash
+mariadb -u root -p -D studentdata -e "SELECT id, full_name, email, program, department, city, created_at FROM students;"
+```
+
+---
+
+## Application Output & Verification
+
+*(Add your browser and database output screenshots inside `./Images/` and update the 3 filenames below)*
+
+### 1. Student Registration Form (`index.html`)
+![Student Registration Form UI](./Images/registration-form.png)
+
+### 2. Enrollment Confirmation Receipt (`register.php`)
+![Enrollment Confirmation Receipt](./Images/confirmation-receipt.png)
+
+### 3. Persisted Records in MariaDB (`studentdata.students`)
+![MariaDB Stored Student Records](./Images/mariadb-records.png)
+
+---
+
+## Troubleshooting & Issues Resolved
+
+| Issue Encountered | Root Cause | Resolution |
+| :--- | :--- | :--- |
+| **`could not find driver` in PHP PDO** | PHP 8.6 CLI/FPM lacked the version-matched MySQL native driver. | Installed `php8.6-mysqlnd` via `dnf` and restarted `php-fpm`. |
+| **Nginx 404 on Form Submission** | Form `action="register.php"` did not match the initial filename (`registration.php`). | Renamed the handler to `/usr/share/nginx/html/register.php` with `644` permissions. |
+| **`SQLSTATE[HY000] [1049]` Unknown database** | MariaDB database was created as `studentdata` while PHP referenced `studentdatabase`. | Aligned `$db = 'studentdata'` in `register.php` and verified with a CLI `php -r` PDO check. |
+
+---
+
+## Future Improvements (Stage 2)
+* **Tier Separation:** Migrate MariaDB off the web EC2 instance onto a dedicated private EC2 instance or **Amazon RDS for MariaDB** inside a private VPC subnet.
+* **Secrets Management:** Move database credentials out of `register.php` into environment variables or **AWS Systems Manager Parameter Store**.
+* **HTTPS Encryption:** Attach a domain name and provision a free TLS certificate using Let's Encrypt (`certbot`) or an Application Load Balancer.
+
+---
+
+## Resource Cleanup
+To avoid ongoing AWS charges after completing testing:
+1. Open the **AWS EC2 Console** → **Instances**.
+2. Select the `project` instance → **Instance state** → **Terminate instance**.
