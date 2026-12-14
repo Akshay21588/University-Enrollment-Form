@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>University Student Registration</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <div class="form-card">
+      <header class="form-header">
+        <span class="badge">Academic Session 2026–27</span>
+        <h1>University Student Registration</h1>
+        <p>Fill out all sections accurately to generate your enrollment ID.</p>
+      </header>
+
+      <form action="register.php" method="POST" class="reg-form">
+        <!-- Section 1: Personal Details -->
+        <h2 class="section-title">1. Personal Details</h2>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="full_name">Full Name</label>
+            <input type="text" id="full_name" name="full_name" placeholder="e.g., Rohan Sharma" required />
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" placeholder="rohan.sharma@example.com" required />
+          </div>
+        </div>
+
+        <div class="form-row three-col">
+          <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <div class="phone-wrapper">
+              <span class="country-code">+91</span>
+              <input
+                type="tel"
+                id="phone"
+                name="phone"
+                inputmode="numeric"
+                pattern="[0-9]{10}"
+                maxlength="10"
+                placeholder="9876543210"
+                title="Enter a valid 10-digit mobile number"
+                oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="dob">Date of Birth</label>
+            <input type="date" id="dob" name="dob" required />
+          </div>
+
+          <div class="form-group">
+            <label for="gender">Gender</label>
+            <select id="gender" name="gender" required>
+              <option value="" disabled selected>Select</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Section 2: Academic Program -->
+        <h2 class="section-title">2. Program & Department</h2>
+
+        <div class="form-row three-col">
+          <div class="form-group">
+            <label for="program">Degree Program</label>
+            <select id="program" name="program" required>
+              <option value="" disabled selected>Select program</option>
+              <option value="B.Tech">B.Tech</option>
+              <option value="B.Sc">B.Sc</option>
+              <option value="M.Tech">M.Tech</option>
+              <option value="MCA">MCA</option>
+              <option value="MBA">MBA</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="department">Department / Major</label>
+            <select id="department" name="department" required>
+              <option value="" disabled selected>Select department</option>
+              <option value="Computer Science & Engineering">Computer Science & Engg.</option>
+              <option value="Information Technology">Information Technology</option>
+              <option value="Electronics & Telecommunication">Electronics & Telecom</option>
+              <option value="Mechanical Engineering">Mechanical Engineering</option>
+              <option value="Civil Engineering">Civil Engineering</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="admission_type">Admission Type</label>
+            <select id="admission_type" name="admission_type" required>
+              <option value="" disabled selected>Select type</option>
+              <option value="Regular (First Year)">Regular (First Year)</option>
+              <option value="Lateral Entry (Direct 2nd Year)">Lateral Entry (2nd Year)</option>
+              <option value="Transfer">Transfer</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Section 3: Previous Qualification -->
+        <h2 class="section-title">3. Previous Qualification</h2>
+
+        <div class="form-row three-col">
+          <div class="form-group">
+            <label for="previous_institute">Previous School / College</label>
+            <input type="text" id="previous_institute" name="previous_institute" placeholder="e.g., National Public Junior College" required />
+          </div>
+
+          <div class="form-group">
+            <label for="percentage">Aggregate Percentage (%)</label>
+            <input
+              type="number"
+              id="percentage"
+              name="percentage"
+              step="0.01"
+              min="0"
+              max="100"
+              placeholder="0 - 100 (e.g., 85.40)"
+              onkeydown="if(['e','E','+','-'].includes(event.key)) event.preventDefault();"
+              oninput="if(this.value !== '' && Number(this.value) > 100) this.value = 100; if(this.value !== '' && Number(this.value) < 0) this.value = 0;"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="passing_year">Passing Year</label>
+            <input
+              type="number"
+              id="passing_year"
+              name="passing_year"
+              min="2000"
+              max="2026"
+              placeholder="2000 - 2026"
+              onkeydown="if(['e','E','+','-','.'].includes(event.key)) event.preventDefault();"
+              oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4);"
+              onblur="if(this.value !== ''){ if(Number(this.value) < 2000) this.value = 2000; if(Number(this.value) > 2026) this.value = 2026; }"
+              required
+            />
+          </div>
+        </div>
+
+        <!-- Section 4: Guardian & Residential Address -->
+        <h2 class="section-title">4. Guardian & Residential Address</h2>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="guardian_name">Parent / Guardian Name</label>
+            <input type="text" id="guardian_name" name="guardian_name" placeholder="e.g., Suresh Sharma" required />
+          </div>
+
+          <div class="form-group">
+            <label for="guardian_phone">Guardian Contact Number</label>
+            <div class="phone-wrapper">
+              <span class="country-code">+91</span>
+              <input
+                type="tel"
+                id="guardian_phone"
+                name="guardian_phone"
+                inputmode="numeric"
+                pattern="[0-9]{10}"
+                maxlength="10"
+                placeholder="9123456789"
+                title="Enter a valid 10-digit mobile number"
+                oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)"
+                required
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row three-col">
+          <div class="form-group">
+            <label for="city">City</label>
+            <input type="text" id="city" name="city" placeholder="e.g., Bengaluru" required />
+          </div>
+
+          <div class="form-group">
+            <label for="state">State</label>
+            <input type="text" id="state" name="state" placeholder="e.g., Karnataka" required />
+          </div>
+
+          <div class="form-group">
+            <label for="pincode">PIN Code</label>
+            <input
+              type="text"
+              id="pincode"
+              name="pincode"
+              inputmode="numeric"
+              pattern="[0-9]{6}"
+              maxlength="6"
+              placeholder="e.g., 560001"
+              title="Enter a 6-digit PIN code"
+              oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="address">Full Street Address</label>
+          <textarea id="address" name="address" rows="2" placeholder="e.g., 42 MG Road, Indiranagar" required></textarea>
+        </div>
+
+        <button type="submit" class="btn-submit">Submit Student Registration</button>
+      </form>
+    </div>
+  </main>
+</body>
+</html>
