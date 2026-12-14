@@ -1,10 +1,10 @@
-# University Student Registration Form — LEMP Stack on AWS EC2
+# University Enrollment Form — LEMP Stack on AWS EC2
 
 A full-stack **University Student Registration** web application hosted on an **AWS EC2 (Amazon Linux 2023)** instance using the **LEMP** stack (**Linux, Nginx, MariaDB, PHP 8.2+**). The project automates server package installation via a Bash script (`lemp.sh`), serves a multi-section HTML/CSS admission form through Nginx, validates inputs on both client and server sides, and persists student records into a MariaDB database (`studentdata`) using **PHP PDO prepared statements**.
 
 ## Architecture & Request Flow
 
-```
+```text
 +-------------------------------------------------------------------+
 |                     AWS Cloud (us-east-1)                         |
 |               EC2 Instance (t3.micro | Amazon Linux 2023)         |
@@ -41,20 +41,18 @@ A full-stack **University Student Registration** web application hosted on an **
 
 ## Repository Structure
 
-```
+```text
 University-Enrollment-Form/
-├── index.html                                  # 4-section student registration frontend form
-├── style.css                                   # Responsive grid layout, +91 prefix, and receipt styling
-├── registration.php                            # Server-side validation & MariaDB PDO connector
-├── lemp.sh                                     # Automated Bash installation script for LEMP stack
-├── images/                                     # Deployment & verification screenshots
-│   ├── Screenshot 2026-12-13 173532.png
-│   ├── Screenshot 2026-12-13 173606.png
-│   ├── Screenshot 2026-12-13 174558.png
-│   ├── Screenshot 2026-12-13 183432.png
-│   ├── Screenshot 2026-12-13 184041.png
-│   ├── Screenshot 2026-12-13 185546.png
-│   └── Screenshot 2026-12-13 190022.png
+├── index.html                                    # 4-section student registration frontend form
+├── style.css                                     # Responsive grid layout, +91 prefix, and receipt styling
+├── registration.php                              # Server-side validation & MariaDB PDO connector
+├── lemp.sh                                       # Automated Bash installation script for LEMP stack
+├── Image/                                        # Deployment & verification screenshots
+│   ├── Screenshot 2026-12-13 173532_2.png
+│   ├── Screenshot 2026-12-13 174558_2.png
+│   ├── Screenshot 2026-12-13 184041_2.png
+│   ├── Screenshot 2026-12-13 185546_2.png
+│   └── Screenshot 2026-12-13 190022_2.png
 └── README.md
 ```
 
@@ -81,11 +79,7 @@ University-Enrollment-Form/
    * **Key Pair:** Select or create a `.pem` key pair for SSH access.
    * **Network / Security Group:** Enable **Auto-assign public IP** and allow **SSH (`22`)** and **HTTP (`80`)** traffic.
 
-![EC2 AMI and Instance Type](./images/Screenshot%202026-12-13%20173532.png)
-
-![EC2 Network and Security Group](./images/Screenshot%202026-12-13%20173606.png)
-
----
+![EC2 Launch Configuration](./Image/Screenshot%202026-12-13%20173532_2.png)
 
 ### 2. Automate LEMP Stack Installation (`lemp.sh`)
 
@@ -97,13 +91,9 @@ chmod 777 lemp.sh
 ./lemp.sh
 ```
 
-![Executing LEMP Setup Script](./images/Screenshot%202026-12-13%20183432.png)
-
 *Verification:* Confirm `Complete!` appears in the terminal along with systemd symlinks created for `nginx.service` and `mariadb.service`.
 
-![LEMP Installation Complete](./images/Screenshot%202026-12-13%20174558.png)
-
----
+![LEMP Installation Output](./Image/Screenshot%202026-12-13%20174558_2.png)
 
 ### 3. Deploy Web Application Files
 
@@ -119,9 +109,7 @@ chmod 644 index.html style.css registration.php
 
 *Verification:* Run `ls` inside `/usr/share/nginx/html/` to verify all web assets are in place.
 
-![Web Root Files Verification](./images/Screenshot%202026-12-13%20184041.png)
-
----
+![Web Root Files](./Image/Screenshot%202026-12-13%20184041_2.png)
 
 ### 4. Configure MariaDB & Create Database Schema
 
@@ -133,7 +121,7 @@ ALTER USER root@localhost IDENTIFIED BY 'root';
 EXIT;
 ```
 
-![MariaDB Root Authentication Setup](./images/Screenshot%202026-12-13%20185546.png)
+![MariaDB Authentication Setup](./Image/Screenshot%202026-12-13%20185546_2.png)
 
 Reconnect with password authentication (`mysql -u root -p`), create the `studentdata` database, and initialize the `students` table:
 
@@ -164,13 +152,11 @@ CREATE TABLE IF NOT EXISTS students (
 );
 ```
 
-![Creating studentdata Database](./images/Screenshot%202026-12-13%20190022.png)
-
----
+![MariaDB Database Creation](./Image/Screenshot%202026-12-13%20190022_2.png)
 
 ### 5. Restart Services & Verify End-to-End Flow
 
-Restart Nginx, PHP-FPM, and MariaDB to apply all configurations, open `http://<EC2-Public-IP>/` in your browser, submit a student registration, and verify the saved record in MariaDB:
+Restart Nginx, PHP-FPM, and MariaDB to apply all configurations, open `http://<EC2-Public-IP>/` in a browser, submit a student registration, and verify the saved record in MariaDB:
 
 ```bash
 systemctl restart nginx php-fpm mariadb
