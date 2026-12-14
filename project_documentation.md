@@ -66,7 +66,19 @@ University-Enrollment-Form/
 │   ├── Screenshot 2026-12-13 183432.png
 │   ├── Screenshot 2026-12-13 184041.png
 │   ├── Screenshot 2026-12-13 185546.png
-│   └── Screenshot 2026-12-13 190022.png
+│   ├── Screenshot 2026-12-13 190022.png
+│   ├── Screenshot 2026-12-13 190920.png
+│   ├── Screenshot 2026-12-13 190939.png
+│   ├── Screenshot 2026-12-13 191238.png
+│   ├── Screenshot 2026-12-13 192735.png
+│   ├── Screenshot 2026-12-13 193540.png
+│   ├── Screenshot 2026-12-13 193550.png
+│   ├── Screenshot 2026-12-13 194727.png
+│   ├── Screenshot 2026-12-13 195253.png
+│   ├── Screenshot 2026-12-13 195311.png
+│   ├── Screenshot 2026-12-13 195945.png
+│   ├── Screenshot 2026-12-13 200138.png
+│   └── Screenshot 2026-12-13 200206.png
 └── README.md
 ```
 
@@ -114,9 +126,13 @@ University-Enrollment-Form/
 
 ![Key Pair and Security Group Settings](./Images/Screenshot%202026-12-13%20173532.png)
 
-4. Review the summary panel and click **Launch instance**.
+4. Review the summary panel (`Name: project`, `t3.micro`, `8 GiB` gp3 storage) and click **Launch instance**.
 
 ![Final EC2 Launch Summary](./Images/Screenshot%202026-12-13%20173606.png)
+
+5. Copy the assigned **Public IPv4 address** from the EC2 instance details panel to access the web application in the browser:
+
+![Copied EC2 Public IPv4 Address](./Images/Screenshot%202026-12-13%20200206.png)
 
 ---
 
@@ -164,7 +180,8 @@ chmod 644 /usr/share/nginx/html/index.html /usr/share/nginx/html/style.css /usr/
 
 *Verification:* List the directory contents (`ls`) to verify `index.html`, `style.css`, and `register.php` exist directly inside `/usr/share/nginx/html/`.
 
-![Web Root Directory Files](./Images/Screenshot%202026-12-13%20184041.png)
+![Initial Web Root Files](./Images/Screenshot%202026-12-13%20184041.png)
+![Standardized register.php in Web Root](./Images/Screenshot%202026-12-13%20192735.png)
 
 ---
 
@@ -179,11 +196,17 @@ EXIT;
 
 ![MariaDB User Authentication Setup](./Images/Screenshot%202026-12-13%20185546.png)
 
-2. Log back into MariaDB (`mysql -u root -p`) and create the `studentdata` database and `students` table:
+2. Log back into MariaDB (`mysql -u root -p`) and create the `studentdata` database:
 ```sql
+SHOW DATABASES;
 CREATE DATABASE IF NOT EXISTS studentdata;
 USE studentdata;
+```
 
+![Creating studentdata Database in MariaDB](./Images/Screenshot%202026-12-13%20190022.png)
+
+3. Create the `students` table with all 19 columns and inspect the schema (`SHOW TABLES;` and `DESC students;`):
+```sql
 CREATE TABLE IF NOT EXISTS students (
     id INT AUTO_INCREMENT PRIMARY KEY,
     full_name VARCHAR(100) NOT NULL,
@@ -205,24 +228,55 @@ CREATE TABLE IF NOT EXISTS students (
     address TEXT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+SHOW TABLES;
+DESC students;
 ```
 
-![Creating studentdata Database in MariaDB](./Images/Screenshot%202026-12-13%20190022.png)
+![Creating students Table in MariaDB](./Images/Screenshot%202026-12-13%20190920.png)
+![Verifying students Table Schema](./Images/Screenshot%202026-12-13%20190939.png)
 
 *(Security Note: Before pushing `register.php` to a public GitHub repository, replace any real database password with a placeholder and consider using a dedicated least-privilege database user instead of `root` in production.)*
 
 ---
 
 ### Step 5: Restart Services & Verify End-to-End
-1. Restart Nginx, PHP-FPM, and MariaDB to load all configuration and driver updates:
+Restart Nginx, PHP-FPM, and MariaDB to load all configuration and driver updates:
 ```bash
 systemctl restart nginx php-fpm mariadb
 ```
 
-2. Open `http://<your-ec2-public-ip>/` in your browser, submit a student registration, and verify the stored record in MariaDB:
-```bash
-mariadb -u root -p -D studentdata -e "SELECT id, full_name, email, program, department, city, created_at FROM students;"
+---
+
+## Application Output & Verification
+
+### 1. Empty Student Registration Form (`index.html`)
+Accessing `http://<your-ec2-public-ip>/` renders the responsive 4-section registration interface served by Nginx:
+
+![Empty Student Registration Form](./Images/Screenshot%202026-12-13%20191238.png)
+
+### 2. Populated Form Sections (Client-Side Validation Active)
+Filling out Personal Details, Program & Department, Previous Qualification, and Guardian & Residential Address with `+91` phone prefixes and numeric constraints:
+
+![Populated Form Sections 1 to 3](./Images/Screenshot%202026-12-13%20193540.png)
+![Populated Form Section 4 and Submit](./Images/Screenshot%202026-12-13%20193550.png)
+
+### 3. Enrollment Confirmation Receipt (`register.php`)
+Upon submission, `register.php` inserts the student record into MariaDB and displays an instant confirmation receipt with auto-generated ID `#UNI-1`:
+
+![Registration Confirmation Receipt](./Images/Screenshot%202026-12-13%20194727.png)
+![Confirmed Enrollment Receipt View](./Images/Screenshot%202026-12-13%20200138.png)
+
+### 4. Persisted Records in MariaDB (`studentdata.students`)
+Querying the `students` table in MariaDB confirms the record is stored accurately with its `CURRENT_TIMESTAMP`:
+```sql
+USE studentdata;
+SELECT * FROM students;
 ```
+
+![MariaDB Query Session and Output](./Images/Screenshot%202026-12-13%20195253.png)
+![MariaDB SELECT Result Table](./Images/Screenshot%202026-12-13%20195311.png)
+![Full Table Verification in MariaDB](./Images/Screenshot%202026-12-13%20195945.png)
 
 ---
 
